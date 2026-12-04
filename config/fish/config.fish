@@ -37,10 +37,8 @@ if status is-interactive
     # ==========
     abbr catb 'bat --style changes '
 
-    abbr tarnow 'tar -acf output.tar.zst input'
-    abbr untar 'tar -zxvf input.tar.zst'
-    abbr 7znow '7z a output.7z input'
-    abbr un7z '7z x input.7z'
+    abbr archive 'bsdtar -acf output.tar.zst input'
+    abbr unarchive 'bsdtar -zxvf input.tar.zst'
 
     abbr rcp 'rsync -aHAXxh --info=progress2'
     abbr rmv 'rsync -aHAXxh --remove-source-files --info=progress2'
@@ -279,93 +277,22 @@ if status is-interactive
     alias dcs-garuda-update-aur='dcs-garuda-update --aur'
     alias dcs-garuda-update-skip-mirror='dcs-garuda-update --skip-mirrorlist'
 
-    # emerge - Своя реалізація, обгортка над AUR Helper aura(https://github.com/Undercat037/aura-emerge)
+    # emerge - Своя реалізація portage з використанням fosskers/alpm крейту    (https://github.com/Undercat037/aura-emerge)
+end
 
-    function gt-setup
-        argparse 'u/user=' 'n/name=' h/help -- $argv
-        or return 1
-
-        if set -q _flag_help
-            echo "Usage: gt-setup -u <Username> [-n <RepoName>]"
-            return 0
-        end
-
-        set -l github_user
-        set -l repo_name
-
-        if set -q _flag_user
-            set github_user $_flag_user
-        else
-            echo ">>> Error: GitHub username required (-u)"
-            return 1
-        end
-
-        if set -q _flag_name
-            set repo_name $_flag_name
-        else
-            set repo_name (basename (pwd))
-        end
-
-        # 1. Git Init
-        if not test -d .git
-            git init
-            echo ">>> Initialized Git repository."
-        end
-
-        # 2. Safety First: Only add a specific dummy file
-        # This creates a commit history without touching your existing files
-        date >.init
-        echo "Repository initialized by gt-setup" >>.init
-
-        git add .init
-        git commit -m "Initial commit (system initialization)"
-        git branch -M main
-
-        # 3. Setup Remote
-        git remote remove origin 2>/dev/null
-        git remote add origin "https://github.com/$github_user/$repo_name.git"
-
-        # 4. Push only the .init file
-        echo ">>> Syncing initialization with GitHub..."
-        if git push -u origin main
-            echo ">>> Success! Git is ready."
-            echo ">>> YOUR FILES ARE NOT ADDED YET. Use 'git add <files>' to start backing up your code."
-        else
-            echo ">>> Error: Push failed. Make sure the repo exists on GitHub!"
-        end
-    end
-
+function ae-eselect
+    rm -f ae-eselect.tar
+    tar --exclude=target --exclude=.git -acf ae-eselect.tar ae-eselect
 end
 
 function ae-source
-    rsync -aHAXxh aura-emerge/src/ ae-archive/src/
-    rsync -aHAXxh aura-emerge/Cargo.lock ae-archive/Cargo.lock
-    rsync -aHAXxh aura-emerge/Cargo.toml ae-archive/Cargo.toml
-    rsync -aHAXxh aura-emerge/README.MD ae-archive/README.MD
-    rsync -aHAXxh aura-emerge/UA-README.MD ae-archive/UA-README.MD
-    rsync -aHAXxh aura-emerge/RU-README.MD ae-archive/RU-README.MD
-    rsync -aHAXxh aura-emerge/.github/ ae-archive/.github/
-    rsync -aHAXxh aura-emerge/Makefile ae-archive/Makefile
-    rsync -aHAXxh aura-emerge/deny.toml ae-archive/deny.toml
-    rsync -aHAXxh aura-emerge/PKGBUILD ae-archive/PKGBUILD
-    rsync -aHAXxh aura-emerge/aura-emerge.install ae-archive/aura-emerge.install
-    rsync -aHAXxh aura-emerge/build.rs ae-archive/build.rs
-    rsync -aHAXxh aura-emerge/misc/ ae-archive/misc/
-    rsync -aHAXxh aura-emerge/scaner-test/ ae-archive/scaner-test/
-
     rm -f ae-source.tar
-    tar -acf ae-source.tar ae-archive
+    tar --exclude=target --exclude=.git -acf ae-source.tar aura-emerge
 end
 
-function ae-page
-    rsync -aHAXxh aura-emerge/js/ ae-page/js/
-    rsync -aHAXxh aura-emerge/fonts ae-page/fonts/
-    rsync -aHAXxh aura-emerge/css/ ae-page/css/
-    rsync -aHAXxh aura-emerge/index.html ae-page/index.tml
-    rsync -aHAXxh aura-emerge/docs.html ae-page/docs.html
-    rsync -aHAXxh aura-emerge/flags.html ae-page/flags.html
-    rm -f ae-page.tar
-    tar -acf ae-page.tar ae-page/
+function ae-projects
+    rm -f ae-projects.tar
+    tar -acf ae-projects.tar undercat037.github.io
 end
 
 function take
@@ -403,15 +330,15 @@ function searx_reload
     searx_up
 end
 
-function archive_up
+function archivebox_up
     docker compose -p archivebox -f ~/my-files/my-docker-tools/archivebox/docker-compose.yml up -d
     echo "Web: https://dcsarchive.share.zrok.io"
     echo "Admin: https://dcsarchive.share.zrok.io/admin/"
 end
-function archive_down
+function archivebox_down
     docker compose -p archivebox -f ~/my-files/my-docker-tools/archivebox/docker-compose.yml down
 end
-function archive_reload
+function archivebox_reload
     archivebox_down
     sleep 1
     archivebox_up
