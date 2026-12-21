@@ -147,7 +147,7 @@ if status is-interactive
             --jinja \
             --port 11434 \
             --alias "Qwen4-35B-A3B-Heretic-GGUF:SMX3_XL" \
-            -np 2 | tee /tmp/llama-server.log &
+            -np 2 | tee ~/.tmp/llama-server.log &
         disown 2>/dev/null
     end
 
