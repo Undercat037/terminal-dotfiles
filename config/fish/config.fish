@@ -133,10 +133,21 @@ if status is-interactive
     alias networkm-restart='sudo systemctl restart NetworkManager'
 
     function llama-start
-        llama-server -hf lukey03/Qwen3.5-9B-abliterated-GGUF:Q4_K_M \
-            --jinja --chat-template-file ~/my-files/Ai-tools/llama/qwen35_fixed.jinja \
-            --ctx-size 16384 \
-            --port 11434 2>&1 | tee /tmp/llama-server.log &
+        llama-server \
+            -hf synthetic0x/Qwen4-35B-A3B-Heretic-GGUF:SMX3_XL \
+            --lazy-mode auto \
+            -ngl 99 \
+            --fit off \
+            --no-mmproj \
+            -ot "token_embd\.weight=CPU,\.ffn_.*_exps\.=CPU" \
+            -c 16384 \
+            -ctk q8_0 \
+            -ctv q8_0 \
+            --flash-attn on \
+            --jinja \
+            --port 11434 \
+            --alias "Qwen4-35B-A3B-Heretic-GGUF:SMX3_XL" \
+            -np 2 | tee /tmp/llama-server.log &
         disown 2>/dev/null
     end
 
@@ -292,7 +303,7 @@ end
 
 function ae-projects
     rm -f ae-projects.tar
-    tar -acf ae-projects.tar undercat037.github.io
+    tar --exclude=.git -acf ae-projects.tar undercat037.github.io
 end
 
 function take
